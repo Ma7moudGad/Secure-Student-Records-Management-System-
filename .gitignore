@@ -15,3 +15,9 @@ venv/
 *.user
 .DS_Store
 Thumbs.db
+
+
+.env
+secrets*
+.env
+secrets*
