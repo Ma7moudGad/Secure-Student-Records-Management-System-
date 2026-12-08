@@ -1,2 +1,2 @@
-﻿customtkinter
-pyodbc
+﻿customtkinter==5.2.2
+pyodbc==5.2.0
