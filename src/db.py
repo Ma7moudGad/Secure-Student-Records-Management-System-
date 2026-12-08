@@ -2,7 +2,7 @@ import os
 import pyodbc
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
-SERVER_NAME = os.getenv("SRMS", r"localhost\SQLEXPRESS")
+SERVER_NAME = os.getenv("SRMS_DB_SERVER", "localhost")
 DATABASE_NAME = os.getenv("SRMS_DB_NAME", "SRMS")
 
 
