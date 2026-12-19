@@ -183,9 +183,19 @@ END
 GO
 
 /* ============================================================================
-   4. GRANT EXECUTE (Owned by 04_rbac_roles.sql only)
+   4. GRANT EXECUTE (04_rbac_roles.sql + Auth/Admin SPs from 03_encryption_auth.sql)
    ============================================================================ */
-GRANT EXECUTE ON dbo.sp_CheckRole TO [Admin], [Instructor], [TA], [Student], [Guest];
+GRANT EXECUTE ON dbo.sp_CheckRole           TO [Admin], [Instructor], [TA], [Student], [Guest];
+GRANT EXECUTE ON dbo.sp_Login               TO [Admin], [Instructor], [TA], [Student], [Guest];
+GRANT EXECUTE ON dbo.sp_Admin_ListUsers     TO [Admin];
+GRANT EXECUTE ON dbo.sp_Admin_CreateUser    TO [Admin];
+GRANT EXECUTE ON dbo.sp_Admin_UpdateUser    TO [Admin];
+GRANT EXECUTE ON dbo.sp_Admin_DeleteUser    TO [Admin];
+GRANT EXECUTE ON dbo.sp_Admin_AssignTACourse TO [Admin];
+GRANT EXECUTE ON dbo.sp_EditOwnProfile      TO [Admin], [Instructor], [TA];
+GO
+
+PRINT N'04_rbac_roles.sql completed successfully — 5 SQL roles, table permissions, and sp_CheckRole active.';
 GO
 
 PRINT N'04_rbac_roles.sql completed successfully — 5 SQL roles, table permissions, and sp_CheckRole active.';

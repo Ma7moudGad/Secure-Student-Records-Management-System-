@@ -6,10 +6,12 @@ import pyodbc
 ROOT_DIR = Path(__file__).resolve().parent
 ENV_FILE = ROOT_DIR / ".env"
 SQL_SCRIPTS = [
-    ROOT_DIR / "sql" / "01_ddl_schema.sql",
-    ROOT_DIR / "sql" / "02_seed_data.sql",
-    ROOT_DIR / "sql" / "03_encryption_auth.sql",
-]
+    ROOT_DIR = Path(__file__).resolve().parent
+ENV_FILE = ROOT_DIR / ".env"
+SQL_SCRIPTS = sorted(
+    p for p in (ROOT_DIR / "sql").glob("*.sql")
+    if "test" not in p.stem.lower()
+)
 
 
 def load_env(path: Path) -> dict:

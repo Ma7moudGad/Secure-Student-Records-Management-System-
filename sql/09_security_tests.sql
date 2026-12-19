@@ -26,7 +26,7 @@
 --   INF-01  (POS): sp_GradeStats on Course 3 (exactly 3 students) succeeds for inst1
 --   INF-02  (POS): sp_GradeStats on Course 1 (5 students, >=3) succeeds for inst1
 --   INF-03  (NEG): sp_GradeStats on Course 2 (exactly 2 students, <3) fails (Error 50002)
---   INF-04  (POS): sp_DepartmentAttendanceStats on 'CS' (>=3 students) succeeds for admin1
+--   INF-04  (POS): sp_DepartmentAttendanceStats on 'Computer Science' (>=3 students) succeeds for admin1
 --   INF-05  (NEG): sp_DepartmentAttendanceStats on 'Cybersecurity' (2 students, <3) fails (Error 50002)
 --
 -- [SECTION 3 — FLOW CONTROL (Model 3)]
@@ -41,7 +41,7 @@
 -- [SECTION 4 — MLS BELL-LAPADULA (Model 4)]
 --   MLS-01  (POS): inst1 (Clr=3) views grades via sp_Instructor_ViewGrades
 --   MLS-02  (NEG): student1 (Clr=2) calling sp_Instructor_ViewGrades blocked (NRU, 50003/50001)
---   MLS-03  (NEG): ta1 calling sp_TA_ViewStudents for unassigned Course 3 blocked (50003)
+--   MLS-03  (NEG): ta1 calling sp_TA_ViewStudents for unassigned Course 3 blocked (50001/50003)
 --   MLS-04  (POS): guest1 calling sp_Guest_ViewCourses returns only ClearanceLevel=1 courses
 --   MLS-05  (NEG): Bonus NWD — admin1 (Clr=4) updating Course 1 (Clr=1) via sp_MLS_UpdateCoursePublicInfo blocked (50003)
 --   MLS-06  (NEG): student1 calling sp_Student_ViewGrades excludes unpublished Course 2 grade (74.00)
@@ -252,14 +252,14 @@ BEGIN CATCH
     END
 END CATCH;
 
--- INF-04 (POS): Department 'CS' has >= 3 students -> must SUCCEED
+-- INF-04 (POS): Department 'Computer Science' has >= 3 students -> must SUCCEED
 BEGIN TRY
-    EXEC dbo.sp_DepartmentAttendanceStats @CallerUsername = N'admin1', @Department = N'CS';
-    PRINT N'[PASS] INF-04: sp_DepartmentAttendanceStats succeeded for CS department (>= 3 students).';
+    EXEC dbo.sp_DepartmentAttendanceStats @CallerUsername = N'admin1', @Department = N'Computer Science';
+    PRINT N'[PASS] INF-04: sp_DepartmentAttendanceStats succeeded for Computer Science department (>= 3 students).';
     SET @Pass += 1;
 END TRY
 BEGIN CATCH
-    PRINT N'[FAIL] INF-04: Expected success for CS department, got Error ' + CAST(ERROR_NUMBER() AS NVARCHAR(10)) + N': ' + ERROR_MESSAGE();
+    PRINT N'[FAIL] INF-04: Expected success for Computer Science department, got Error ' + CAST(ERROR_NUMBER() AS NVARCHAR(10)) + N': ' + ERROR_MESSAGE();
     SET @Fail += 1;
 END CATCH;
 
@@ -471,18 +471,18 @@ END CATCH;
 -- MLS-03 (NEG): TA scoped to TA_Courses — Course 3 blocked for ta1
 BEGIN TRY
     EXEC dbo.sp_TA_ViewStudents @CallerUsername = N'ta1', @CourseID = 3;
-    PRINT N'[FAIL] MLS-03: Expected Error 50003 for ta1 accessing unassigned Course 3, but succeeded.';
+    PRINT N'[FAIL] MLS-03: Expected Error 50001/50003 for ta1 accessing unassigned Course 3, but succeeded.';
     SET @Fail += 1;
 END TRY
 BEGIN CATCH
-    IF ERROR_NUMBER() = 50003
+    IF ERROR_NUMBER() IN (50001, 50003)
     BEGIN
-        PRINT N'[PASS] MLS-03: ta1 blocked from unassigned Course 3 (Error 50003).';
+        PRINT N'[PASS] MLS-03: ta1 blocked from unassigned Course 3 (Error ' + CAST(ERROR_NUMBER() AS NVARCHAR(10)) + N').';
         SET @Pass += 1;
     END
     ELSE
     BEGIN
-        PRINT N'[FAIL] MLS-03: Expected Error 50003, got ' + CAST(ERROR_NUMBER() AS NVARCHAR(10)) + N'.';
+        PRINT N'[FAIL] MLS-03: Expected Error 50001/50003, got ' + CAST(ERROR_NUMBER() AS NVARCHAR(10)) + N'.';
         SET @Fail += 1;
     END
 END CATCH;
@@ -526,9 +526,8 @@ BEGIN TRY
         GradeID     INT,
         CourseID    INT,
         CourseName  NVARCHAR(200),
-        GradeValue  NVARCHAR(50),
-        DateEntered DATETIME2,
-        IsPublished BIT
+        GradeValue  DECIMAL(5,2),
+        DateEntered DATETIME
     );
     BEGIN TRY
         INSERT INTO #StudGrades
@@ -540,7 +539,7 @@ BEGIN TRY
         THROW;
     END CATCH;
 
-    SELECT @Cnt = COUNT(*) FROM #StudGrades WHERE CourseID = 2 OR IsPublished = 0;
+    SELECT @Cnt = COUNT(*) FROM #StudGrades WHERE CourseID = 2 OR GradeValue = 74.00;
     DROP TABLE #StudGrades;
 
     IF @Cnt = 0

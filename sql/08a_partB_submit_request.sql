@@ -143,7 +143,8 @@ GO
 CREATE OR ALTER PROCEDURE dbo.sp_SubmitRoleRequest
     @CallerUsername NVARCHAR(50),
     @RequestedRole  NVARCHAR(30),
-    @Reason         NVARCHAR(500) = NULL
+    @Reason         NVARCHAR(500) = NULL,
+    @Comments       NVARCHAR(500) = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -182,6 +183,12 @@ BEGIN
         THROW 50005, N'RequestedRole cannot be the same as your CurrentRole.', 1;
     END
 
+    -- Validate that a non-empty Reason is provided (Reason is NOT NULL in RoleRequests)
+    IF @Reason IS NULL OR LTRIM(RTRIM(@Reason)) = N''
+    BEGIN
+        THROW 50005, N'Reason is required to submit a role upgrade request.', 1;
+    END
+
     -- Block submitting a second request while one is already Pending
     IF EXISTS (
         SELECT 1
@@ -208,8 +215,8 @@ BEGIN
         @CallerUserID,
         @CallerRole,
         @CleanRequested,
-        NULLIF(LTRIM(RTRIM(@Reason)), N''),
-        NULL,
+        LTRIM(RTRIM(@Reason)),
+        NULLIF(LTRIM(RTRIM(@Comments)), N''),
         N'Pending',       -- Forced: zero self-upgrade allowed
         GETDATE(),
         NULL,
@@ -224,8 +231,10 @@ BEGIN
         r.CurrentRole,
         r.RequestedRole,
         r.Reason,
+        r.Comments,
         r.Status,
-        r.SubmittedAt
+        r.SubmittedAt,
+        N'Role upgrade request submitted successfully (Status: Pending).' AS StatusMessage
     FROM dbo.RoleRequests r
     WHERE r.RequestID = @NewRequestID;
 END

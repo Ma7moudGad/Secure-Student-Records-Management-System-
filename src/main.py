@@ -1,5 +1,6 @@
 import importlib
 import customtkinter as ctk
+import security_ui
 from session import current_session
 from ui_theme import COLORS, FONTS, AppButton, AppCard, apply_theme, show_error
 
@@ -22,6 +23,7 @@ class SRMSApp(ctk.CTk):
         self.geometry("1120x700")
         self.minsize(960, 600)
         self.configure(fg_color=COLORS["bg_main"])
+        security_ui.install(self)
 
         self._current_frame: ctk.CTkFrame | None = None
         self.show_login()

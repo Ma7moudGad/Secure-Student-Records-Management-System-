@@ -60,8 +60,8 @@ class AdminView(ctk.CTkFrame):
         """Safely hooks into security_ui.py once Abdelrahman shares it."""
         try:
             sec = importlib.import_module("security_ui")
-            if hasattr(sec, "protect_secret_panel"):
-                sec.protect_secret_panel(widget)
+            if hasattr(sec, "lock_panel"):
+                sec.lock_panel(widget, "Secret")
         except ModuleNotFoundError:
             pass
 
