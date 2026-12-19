@@ -22,6 +22,7 @@ import customtkinter as ctk
 
 from db import DatabaseError, execute_sp
 from session import current_session
+from views.role_upgrade_view import RoleUpgradeView
 from ui_theme import (
     COLORS,
     FONTS,
@@ -88,7 +89,7 @@ class TAView(ctk.CTkFrame):
             controls, text="Load Attendance", command=self.load_attendance, variant="secondary", width=135
         ).pack(side="left", padx=6, pady=10)
 
-        # Tabs: Roster (NO GRADES) & Attendance
+        # Tabs: Roster (NO GRADES), Attendance & Role Upgrade
         tabs = ctk.CTkTabview(
             self,
             fg_color=COLORS["bg_card"],
@@ -101,6 +102,8 @@ class TAView(ctk.CTkFrame):
 
         roster_tab = tabs.add("Assigned Roster (No Grades)")
         att_tab = tabs.add("Attendance")
+        upgrade_tab = tabs.add("Request Role Upgrade")
+        RoleUpgradeView(upgrade_tab).pack(fill="both", expand=True)
 
         # Roster Table — ZERO GRADE COLUMNS
         self._roster_table = AppTable(
