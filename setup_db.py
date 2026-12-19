@@ -5,14 +5,10 @@ import pyodbc
 
 ROOT_DIR = Path(__file__).resolve().parent
 ENV_FILE = ROOT_DIR / ".env"
-SQL_SCRIPTS = [
-    ROOT_DIR = Path(__file__).resolve().parent
-ENV_FILE = ROOT_DIR / ".env"
 SQL_SCRIPTS = sorted(
     p for p in (ROOT_DIR / "sql").glob("*.sql")
     if "test" not in p.stem.lower()
 )
-
 
 def load_env(path: Path) -> dict:
     if not path.exists():

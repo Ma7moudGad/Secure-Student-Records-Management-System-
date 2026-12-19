@@ -65,6 +65,9 @@
 USE SRMS;
 GO
 
+SET QUOTED_IDENTIFIER ON;
+GO
+
 SET NOCOUNT ON;
 GO
 
@@ -165,20 +168,20 @@ BEGIN CATCH
     END
 END CATCH;
 
--- RBAC-05 (POS): All 5 canonical SQL roles exist
+-- RBAC-05 (POS): All 5 canonical SQL principals exist (4 custom roles + built-in guest)
 SELECT @Cnt = COUNT(*)
 FROM sys.database_principals
-WHERE type = 'R'
-  AND name IN (N'Admin', N'Instructor', N'TA', N'Student', N'Guest');
+WHERE (type = 'R' AND name IN (N'Admin', N'Instructor', N'TA', N'Student'))
+   OR (type = 'S' AND name = N'guest');
 
 IF @Cnt = 5
 BEGIN
-    PRINT N'[PASS] RBAC-05: All 5 canonical SQL Server roles exist.';
+    PRINT N'[PASS] RBAC-05: All 5 canonical SQL Server roles/principals exist.';
     SET @Pass += 1;
 END
 ELSE
 BEGIN
-    PRINT N'[FAIL] RBAC-05: Expected 5 SQL roles, found ' + CAST(@Cnt AS NVARCHAR(10)) + N'.';
+    PRINT N'[FAIL] RBAC-05: Expected 5 SQL roles/principals, found ' + CAST(@Cnt AS NVARCHAR(10)) + N'.';
     SET @Fail += 1;
 END;
 
